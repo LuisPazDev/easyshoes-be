@@ -1,30 +1,20 @@
-const express = require("express");
-const cors = require("cors");
-const app = express();
-const bodyParser = require("body-parser");
-const { dbConnection } = require("./config/db");
-
-app.use(bodyParser.json());
-
-app.use(cors());
-
-app.listen(process.env.PORT, () => {
-  console.log("");
-  console.log(`\x1b[32m **************************** \x1b[0m`);
-  console.log(`\x1b[32m ** Listening on Port:${process.env.PORT} ** \x1b[0m`);
-  console.log(`\x1b[32m **************************** \x1b[0m`);
+const http=require('node:http');
+const server=http.createServer(async(req,res)=>{
+  try {
+    const {handle}=await import('./shop.mjs');
+    let size=0;
+    const parts=[];
+    for await(const part of req) {
+      size+=part.length;
+      if(size>4096){res.writeHead(413);res.end();return;}
+      parts.push(part);
+    }
+    const reply=await handle(new Request('http://localhost'+req.url,{
+      method:req.method,headers:req.headers,body:size?Buffer.concat(parts):undefined
+    }));
+    res.writeHead(reply.status,Object.fromEntries(reply.headers));
+    res.end(Buffer.from(await reply.arrayBuffer()));
+  }catch{res.writeHead(400);res.end();}
 });
-
-dbConnection();
-
-app.use("/user", require("./routers/users.routes"));
-
-app.use("/shoes", require("./routers/shoes.routes"));
-
-app.use("/contact", require("./routers/contact.routes"));
-
-app.use("/orders", require("./routers/orders.routes"));
-
-app.get("/", (req, res) => {
-  res.send("Welcome to Easy Shoes API");
-});
+module.exports=server;
+if(require.main===module)server.listen(Number(process.env.PORT||3000),process.env.PORT?'0.0.0.0':'127.0.0.1');
