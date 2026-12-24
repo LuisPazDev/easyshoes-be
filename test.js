@@ -18,3 +18,12 @@ test('EasyShoes HTTP',async t=>{
  await t.test('malformed',async()=>assert.equal((await post('{')).status,400));
  await t.test('two sizes',async()=>assert.deepEqual(await (await post(JSON.stringify({items:[row,{...row,option:'8',quantity:1}]}))).json(),{total:29400,count:3,currency:'USD',simulation:true}));
 });
+test('OpenAPI examples and responses',async()=>{
+ const {handle}=await import('./src/shop.mjs')
+ const spec=require('./openapi.json').paths['/api/quote'].post
+ for(const [id,{value}] of Object.entries(spec.requestBody.content['application/json'].examples)){
+  const r=await handle(new Request('https://local.invalid/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)}))
+  assert.equal(r.status,id==='success'?200:400)
+  assert.deepEqual(await r.json(),spec.responses[r.status].content['application/json'].example)
+ }
+})

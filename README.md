@@ -21,3 +21,4 @@ The result is computed from the catalog, without trusting client prices:
     {"total":19600,"count":2,"currency":"USD","simulation":true}
 
 Only distinct product and size pairs are allowed. Maximum 12 pairs per line and 42 lines. Invalid input returns 400, oversized bodies 413 and unsupported formats 415. Retrying a quote never creates an order. No inventory is reserved. The module src/shop.mjs also exports a fetch handler for Web-standard runtimes.
+See openapi.json for request constraints and response examples. Run node --test test.js to replay success, bad IDs, invalid sizes and quantities.

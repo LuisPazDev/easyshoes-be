@@ -1,0 +1,201 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EasyShoes demo pricing",
+    "version": "3.0.0"
+  },
+  "paths": {
+    "/api/catalog": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Six sample products, prices in USD cents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "catalog"
+                  ],
+                  "properties": {
+                    "catalog": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "options",
+                          "price",
+                          "name"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quote": {
+      "post": {
+        "description": "One line per product and size. No payment or inventory changes. Limit 4096 bytes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "items"
+                ],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 42,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "quantity",
+                        "option"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
+                        "option": {
+                          "type": "string",
+                          "enum": [
+                            "6",
+                            "7",
+                            "8",
+                            "9",
+                            "10",
+                            "11",
+                            "12"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "success": {
+                  "value": {
+                    "items": [
+                      {
+                        "id": 1,
+                        "option": "8",
+                        "quantity": 2
+                      }
+                    ]
+                  }
+                },
+                "unknown": {
+                  "value": {
+                    "items": [
+                      {
+                        "id": 7,
+                        "option": "8",
+                        "quantity": 2
+                      }
+                    ]
+                  }
+                },
+                "wrongSize": {
+                  "value": {
+                    "items": [
+                      {
+                        "id": 1,
+                        "option": "17",
+                        "quantity": 2
+                      }
+                    ]
+                  }
+                },
+                "overLimit": {
+                  "value": {
+                    "items": [
+                      {
+                        "id": 1,
+                        "option": "8",
+                        "quantity": 13
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validated cart, cents",
+            "content": {
+              "application/json": {
+                "example": {
+                  "total": 19600,
+                  "count": 2,
+                  "currency": "USD",
+                  "simulation": true
+                },
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "total",
+                    "count",
+                    "currency",
+                    "simulation"
+                  ],
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "USD"
+                    },
+                    "simulation": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid cart or duplicate line",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Invalid cart"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large"
+          },
+          "415": {
+            "description": "JSON required"
+          }
+        }
+      }
+    }
+  }
+}
